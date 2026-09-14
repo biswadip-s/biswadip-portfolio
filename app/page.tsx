@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ChangeEvent,
   CSSProperties,
   useEffect,
   useState,
@@ -289,9 +288,6 @@ export default function Home() {
   const [showTopButton, setShowTopButton] =
     useState(false);
 
-  const [profileImage, setProfileImage] =
-    useState<string | null>("/profile.jpg");
-
   /* =======================================================
      ROLE ROTATION — 1.5 SECONDS
      ======================================================= */
@@ -423,34 +419,6 @@ export default function Home() {
 
   const closeMenu = () =>
     setMenuOpen(false);
-
-  /* =======================================================
-     PROFILE PHOTO
-     ======================================================= */
-
-  const handleProfileUpload = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    const file =
-      event.target.files?.[0];
-
-    if (!file) return;
-
-    if (
-      !file.type.startsWith("image/")
-    ) {
-      return;
-    }
-
-    const imageUrl =
-      URL.createObjectURL(file);
-
-    setProfileImage(imageUrl);
-  };
-
-  const handleImageError = () => {
-    setProfileImage(null);
-  };
 
   /* =======================================================
      COPY EMAIL
@@ -749,32 +717,13 @@ export default function Home() {
               {/* PHOTO */}
 
               <div className="profile-image-wrapper">
-
                 <div className="profile-image-border">
-
-                  {profileImage ? (
-                    <img
-                      src={profileImage}
-                      alt="Biswadip Samadder"
-                      className="profile-image"
-                      onError={
-                        handleImageError
-                      }
-                    />
-                  ) : (
-                    <div className="profile-placeholder">
-                      <strong>
-                        BS
-                      </strong>
-
-                      <span>
-                        Add your photo
-                      </span>
-                    </div>
-                  )}
-
+                  <img
+  src="/profile.jpg"
+  alt="Biswadip Samadder"
+  className="profile-image"
+/>
                 </div>
-
               </div>
 
               {/* FLOATING ROLE CARD */}
@@ -810,25 +759,6 @@ export default function Home() {
                 Web
               </div>
 
-              {/* UPLOAD */}
-
-              <label
-                htmlFor="profile-upload"
-                className="profile-upload"
-              >
-                <span>+</span>
-                Change Photo
-              </label>
-
-              <input
-                id="profile-upload"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={
-                  handleProfileUpload
-                }
-                className="profile-upload-input"
-              />
 
             </div>
 
