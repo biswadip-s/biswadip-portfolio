@@ -15,9 +15,10 @@ export const PROFILE = {
     "https://wa.me/918391004639?text=Hi%20Biswadip%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity.",
   githubUrl: "https://github.com/biswadip-s",
   githubHandle: "github.com/biswadip-s",
-  /* Paste your real URLs below when ready; empty strings hide the icon automatically. */
+  /* Paste your real LinkedIn URL below when ready; empty strings hide the icon automatically. */
   linkedinUrl: "",
-  instagramUrl: "",
+  instagramUrl: "https://www.instagram.com/stayinvibe1.9/?__pwa=1",
+  instagramHandle: "@stayinvibe1.9",
   resumeUrl: "/resume.pdf",
   profileImage: "/profile.jpg",
 } as const;

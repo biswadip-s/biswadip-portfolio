@@ -63,11 +63,11 @@ export function ProjectVisual({ projectId, compact = false }: ProjectVisualProps
 
           <div className="pv-schema">
             <span>users</span>
-            <i>→</i>
+            <span>→</span>
             <span>workouts</span>
-            <i>→</i>
+            <span>→</span>
             <span>groceries</span>
-            <i>→</i>
+            <span>→</span>
             <span>records</span>
           </div>
         </div>
@@ -87,14 +87,14 @@ export function ProjectVisual({ projectId, compact = false }: ProjectVisualProps
           <span />
         </div>
         <span className="pv-url">graharatna.theme / product.liquid</span>
-        <span className="pv-pill pv-pill-violet">Shopify</span>
+        <span className="pv-pill pv-pill-warm">Shopify</span>
       </div>
 
       <div className="pv-body">
         <div className="pv-store-layout">
           <div className="pv-store-main">
             <div className="pv-store-nav">
-              <span className="pv-store-logo" />
+              <span className="pv-store-logo">GRAHARATNA</span>
               <div className="pv-store-links">
                 <span />
                 <span />

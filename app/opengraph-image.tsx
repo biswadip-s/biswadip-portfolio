@@ -18,12 +18,11 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "68px 76px",
-          background:
-            "radial-gradient(circle at 85% 20%, rgba(129,140,248,0.28), transparent 45%), radial-gradient(circle at 12% 10%, rgba(34,211,238,0.24), transparent 42%), #06080d",
-          color: "#f4f7fb",
+          padding: "64px 76px",
+          background: "#F7F4EE",
+          color: "#141413",
           fontFamily: "sans-serif",
-          border: "1px solid rgba(255,255,255,0.08)",
+          borderTop: "10px solid #164A3E",
         }}
       >
         <div
@@ -38,12 +37,13 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               fontSize: 32,
-              fontWeight: 800,
+              fontWeight: 700,
               letterSpacing: "-0.05em",
+              color: "#141413",
             }}
           >
             BS
-            <span style={{ color: "#22d3ee" }}>.</span>
+            <span style={{ color: "#164A3E" }}>.</span>
           </div>
 
           <div
@@ -53,10 +53,10 @@ export default function OpenGraphImage() {
               gap: 10,
               padding: "10px 20px",
               borderRadius: 999,
-              border: "1px solid rgba(52,211,153,0.35)",
-              background: "rgba(52,211,153,0.12)",
-              color: "#a7f3d0",
-              fontSize: 18,
+              border: "1px solid rgba(22,74,62,0.28)",
+              background: "#E6EFEA",
+              color: "#164A3E",
+              fontSize: 17,
               fontWeight: 600,
             }}
           >
@@ -64,12 +64,12 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div
             style={{
-              fontSize: 20,
+              fontSize: 18,
               letterSpacing: "0.14em",
-              color: "#22d3ee",
+              color: "#5E5B54",
               textTransform: "uppercase",
               fontWeight: 600,
             }}
@@ -79,11 +79,11 @@ export default function OpenGraphImage() {
 
           <div
             style={{
-              fontSize: 78,
-              fontWeight: 800,
-              lineHeight: 1.03,
-              letterSpacing: "-0.04em",
-              color: "#f8fafc",
+              fontSize: 80,
+              fontWeight: 700,
+              lineHeight: 1.02,
+              letterSpacing: "-0.045em",
+              color: "#141413",
             }}
           >
             {PROFILE.name}
@@ -93,12 +93,12 @@ export default function OpenGraphImage() {
             style={{
               fontSize: 28,
               lineHeight: 1.4,
-              color: "#94a3b8",
+              color: "#4B4842",
               maxWidth: 880,
             }}
           >
-            Java, SQL, JavaScript &amp; Shopify Liquid — building clean,
-            responsive web apps and high-craft storefronts.
+            Java, SQL, JavaScript &amp; Shopify Liquid — building clear,
+            dependable web apps and high-craft storefronts.
           </div>
         </div>
 
@@ -108,22 +108,23 @@ export default function OpenGraphImage() {
             alignItems: "center",
             justifyContent: "space-between",
             paddingTop: 28,
-            borderTop: "1px solid rgba(255,255,255,0.1)",
+            borderTop: "1px solid rgba(20,20,19,0.14)",
           }}
         >
-          <div style={{ display: "flex", gap: 14 }}>
+          <div style={{ display: "flex", gap: 12 }}>
             {["~49% Less Manual Work", "95% Pages Optimized", "MCA ’27"].map(
               (label) => (
                 <div
                   key={label}
                   style={{
                     display: "flex",
-                    padding: "8px 16px",
+                    padding: "9px 18px",
                     borderRadius: 999,
-                    background: "rgba(255,255,255,0.06)",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    color: "#e2e8f0",
-                    fontSize: 18,
+                    background: "#FFFFFF",
+                    border: "1px solid rgba(20,20,19,0.12)",
+                    color: "#2C2B28",
+                    fontSize: 17,
+                    fontWeight: 500,
                   }}
                 >
                   {label}
@@ -132,7 +133,7 @@ export default function OpenGraphImage() {
             )}
           </div>
 
-          <div style={{ fontSize: 20, color: "#67e8f9", fontWeight: 600 }}>
+          <div style={{ fontSize: 19, color: "#164A3E", fontWeight: 600 }}>
             biswadip-portfolio.vercel.app
           </div>
         </div>

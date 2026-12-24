@@ -4,7 +4,6 @@ import Image from "next/image";
 import {
   CSSProperties,
   FormEvent,
-  MouseEvent,
   useCallback,
   useEffect,
   useState,
@@ -71,14 +70,6 @@ function renderSkillIcon(key: SkillIconKey) {
   }
 }
 
-function handleCardSpotlight(event: MouseEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
-  event.currentTarget.style.setProperty("--mx", `${x}px`);
-  event.currentTarget.style.setProperty("--my", `${y}px`);
-}
-
 export function PortfolioClient() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -124,7 +115,7 @@ export function PortfolioClient() {
 
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 28);
+      setScrolled(y > 24);
 
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -167,7 +158,7 @@ export function PortfolioClient() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -36px 0px" }
     );
 
     targets.forEach((el) => observer.observe(el));
@@ -299,17 +290,14 @@ export function PortfolioClient() {
         aria-hidden="true"
       />
 
-      {/* Ambient subtle noise & glow backdrop */}
-      <div className="ambient-backdrop" aria-hidden="true" />
-
       {/* =================================================
           NAVBAR
           ================================================= */}
       <header className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}>
         <div className="navbar-inner">
           <a href="#home" className="brand" onClick={closeMenu}>
-            {PROFILE.monogram}
-            <span className="brand-dot">.</span>
+            <span className="brand-mark">{PROFILE.monogram}</span>
+            <span className="brand-name">{PROFILE.name}</span>
           </a>
 
           <nav
@@ -332,7 +320,7 @@ export function PortfolioClient() {
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ghost btn-block"
+                className="btn btn-secondary btn-block"
                 onClick={closeMenu}
               >
                 <DownloadIcon className="icon-xs" />
@@ -389,24 +377,24 @@ export function PortfolioClient() {
             HERO
             ================================================= */}
         <section id="home" className="hero">
-          <div className="hero-grid-pattern" aria-hidden="true" />
-          <div className="hero-orb hero-orb-cyan" aria-hidden="true" />
-          <div className="hero-orb hero-orb-indigo" aria-hidden="true" />
-
           <div className="container hero-layout">
             <div className="hero-copy">
-              <div className="status-pill">
-                <span className="status-dot" />
-                <span>{PROFILE.availability}</span>
+              <div className="status-row">
+                <div className="status-pill">
+                  <span className="status-dot" />
+                  <span>{PROFILE.availability}</span>
+                </div>
+                <span className="hero-location">
+                  <MapPinIcon className="icon-xs" />
+                  {PROFILE.shortLocation}
+                </span>
               </div>
-
-              <p className="hero-eyebrow">{PROFILE.eyebrow}</p>
 
               <h1 className="hero-title">
                 Building software
                 <br />
-                that feels{" "}
-                <em className="serif-accent">sharp &amp; dependable.</em>
+                that is{" "}
+                <span className="accent-text">clear, fast, and dependable.</span>
               </h1>
 
               <div className="hero-role-line">
@@ -421,8 +409,8 @@ export function PortfolioClient() {
               </div>
 
               <p className="hero-description">
-                I help businesses launch cleaner Shopify storefronts and
-                responsive web apps — and I bring strong Java, SQL, and UI
+                I build clean Shopify storefronts and responsive web
+                applications for businesses — and bring strong Java, SQL, and UI
                 fundamentals to entry-level engineering teams.
               </p>
 
@@ -458,23 +446,10 @@ export function PortfolioClient() {
                   rel="noopener noreferrer"
                   className="icon-btn"
                   aria-label="GitHub profile"
-                  title="GitHub"
                 >
-                  <GitHubIcon className="icon-sm" />
+                  <GitHubIcon className="icon-xs" />
+                  <span>GitHub</span>
                 </a>
-
-                {PROFILE.linkedinUrl && (
-                  <a
-                    href={PROFILE.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="icon-btn"
-                    aria-label="LinkedIn profile"
-                    title="LinkedIn"
-                  >
-                    <LinkedInIcon className="icon-sm" />
-                  </a>
-                )}
 
                 {PROFILE.instagramUrl && (
                   <a
@@ -483,13 +458,24 @@ export function PortfolioClient() {
                     rel="noopener noreferrer"
                     className="icon-btn"
                     aria-label="Instagram profile"
-                    title="Instagram"
                   >
-                    <InstagramIcon className="icon-sm" />
+                    <InstagramIcon className="icon-xs" />
+                    <span>{PROFILE.instagramHandle}</span>
                   </a>
                 )}
 
-                <span className="hero-social-sep" aria-hidden="true" />
+                {PROFILE.linkedinUrl && (
+                  <a
+                    href={PROFILE.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="icon-btn"
+                    aria-label="LinkedIn profile"
+                  >
+                    <LinkedInIcon className="icon-xs" />
+                    <span>LinkedIn</span>
+                  </a>
+                )}
 
                 <a href={`mailto:${PROFILE.email}`} className="hero-email-inline">
                   {PROFILE.email}
@@ -497,43 +483,26 @@ export function PortfolioClient() {
               </div>
             </div>
 
-            {/* Portrait visual column */}
+            {/* Editorial Portrait Plate */}
             <div className="hero-portrait-col">
-              <div className="portrait-stage">
-                <div className="portrait-glow" aria-hidden="true" />
-                <div className="portrait-ring portrait-ring-outer" aria-hidden="true" />
-                <div className="portrait-ring portrait-ring-inner" aria-hidden="true" />
-
-                <div className="portrait-card">
-                  <div className="portrait-frame">
-                    <Image
-                      src={PROFILE.profileImage}
-                      alt={`${PROFILE.name}, Software Developer`}
-                      fill
-                      sizes="(max-width: 900px) 320px, 420px"
-                      priority
-                      className="portrait-img"
-                    />
-                    <div className="portrait-vignette" aria-hidden="true" />
-                  </div>
-
-                  <div className="portrait-footer">
-                    <div>
-                      <span className="portrait-label">CURRENTLY</span>
-                      <strong>MCA Candidate · RCCIIT</strong>
-                    </div>
-                    <span className="portrait-badge">Open Now</span>
-                  </div>
+              <div className="portrait-card">
+                <div className="portrait-frame">
+                  <Image
+                    src={PROFILE.profileImage}
+                    alt={`${PROFILE.name}, Software Developer`}
+                    fill
+                    sizes="(max-width: 920px) 360px, 390px"
+                    priority
+                    className="portrait-img"
+                  />
                 </div>
 
-                <div className="float-chip float-chip-top">
-                  <span className="chip-dot chip-dot-cyan" />
-                  Java · SQL · CRUD
-                </div>
-
-                <div className="float-chip float-chip-bottom">
-                  <span className="chip-dot chip-dot-indigo" />
-                  Shopify · Liquid
+                <div className="portrait-footer">
+                  <div>
+                    <span className="portrait-label">Currently</span>
+                    <strong>MCA Candidate · RCCIIT</strong>
+                  </div>
+                  <span className="portrait-badge">Open Now</span>
                 </div>
               </div>
             </div>
@@ -560,14 +529,14 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">01</span>
-              <span>ABOUT ME</span>
+              <span>About Me</span>
             </div>
 
             <div className="about-layout" data-reveal>
               <div className="about-main">
                 <h2 className="section-heading">
                   Engineering clarity from{" "}
-                  <em className="serif-accent">database to pixel.</em>
+                  <span className="accent-text">database to interface.</span>
                 </h2>
 
                 <p className="lead-text">
@@ -577,10 +546,10 @@ export function PortfolioClient() {
                 </p>
 
                 <p className="body-text">
-                  Whether I&apos;m building a normalized SQL backend in Java or
+                  Whether I&apos;m designing a normalized SQL backend in Java or
                   refactoring Shopify Liquid sections for mobile shoppers, I
-                  care about readable architecture, predictable behavior, and
-                  interfaces people actually enjoy using.
+                  prioritize readable architecture, predictable behavior, and
+                  clean interfaces people trust immediately.
                 </p>
 
                 <div className="about-highlights-grid">
@@ -626,7 +595,7 @@ export function PortfolioClient() {
                   </a>
                   <button
                     type="button"
-                    className="btn btn-ghost btn-block"
+                    className="btn btn-secondary btn-block"
                     onClick={() => copyText(PROFILE.email, "email")}
                   >
                     {copiedEmail ? (
@@ -654,17 +623,17 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">02</span>
-              <span>WORK WITH ME</span>
+              <span>Work With Me</span>
             </div>
 
             <div className="heading-split" data-reveal>
               <h2 className="section-heading">
                 Two clear ways to{" "}
-                <em className="serif-accent">work together.</em>
+                <span className="accent-text">work together.</span>
               </h2>
               <p className="heading-copy">
-                Need a reliable developer for a focused freelance build, or an
-                eager engineer to join your team? Both start with a quick,
+                Need a dependable developer for a focused freelance build, or a
+                sharp engineer to join your team? Both begin with a direct,
                 honest conversation.
               </p>
             </div>
@@ -673,12 +642,11 @@ export function PortfolioClient() {
               {SERVICES.map((service, index) => (
                 <article
                   key={service.id}
-                  className={`service-card spotlight-card ${
+                  className={`service-card ${
                     index === 0 ? "service-card-featured" : ""
                   }`}
-                  onMouseMove={handleCardSpotlight}
                   data-reveal
-                  style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
+                  style={{ "--reveal-delay": `${index * 80}ms` } as CSSProperties}
                 >
                   <div className="service-head">
                     <span className="service-kicker">{service.kicker}</span>
@@ -725,7 +693,7 @@ export function PortfolioClient() {
 
             <p className="services-promise" data-reveal>
               Transparent scoping, steady progress updates, and zero fluff — I
-              never take on a project I cannot deliver well.
+              never take on work I cannot deliver well.
             </p>
           </div>
         </section>
@@ -737,18 +705,18 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">03</span>
-              <span>SELECTED WORK</span>
+              <span>Selected Work</span>
             </div>
 
             <div className="heading-split" data-reveal>
               <h2 className="section-heading">
                 Projects built for{" "}
-                <em className="serif-accent">real impact.</em>
+                <span className="accent-text">measurable impact.</span>
               </h2>
               <p className="heading-copy">
-                Explore how I structure databases, write clean application
-                logic, and optimize responsive interfaces. Click any project for
-                the full case study.
+                See how I structure databases, write maintainable application
+                logic, and refine responsive storefronts. Open any project for
+                the complete breakdown.
               </p>
             </div>
 
@@ -756,10 +724,9 @@ export function PortfolioClient() {
               {PROJECTS.map((project, index) => (
                 <article
                   key={project.id}
-                  className={`project-showcase spotlight-card ${
+                  className={`project-showcase ${
                     index % 2 === 1 ? "is-reversed" : ""
                   }`}
-                  onMouseMove={handleCardSpotlight}
                   data-reveal
                 >
                   <div className="project-info">
@@ -828,9 +795,9 @@ export function PortfolioClient() {
             </div>
 
             {/* Lead-capture CTA banner */}
-            <div className="work-cta-banner spotlight-card" onMouseMove={handleCardSpotlight} data-reveal>
+            <div className="work-cta-banner" data-reveal>
               <div>
-                <p className="mini-eyebrow">NEXT BUILD</p>
+                <p className="mini-eyebrow">Next Build</p>
                 <h3>Have a store upgrade, web app, or UI task in mind?</h3>
                 <p>
                   Share what you&apos;re building and I&apos;ll reply with a clear
@@ -856,13 +823,13 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">04</span>
-              <span>TECHNICAL TOOLKIT</span>
+              <span>Technical Toolkit</span>
             </div>
 
             <div className="heading-split" data-reveal>
               <h2 className="section-heading">
-                Tools &amp; skills that{" "}
-                <em className="serif-accent">ship reliably.</em>
+                Skills engineered to{" "}
+                <span className="accent-text">ship reliably.</span>
               </h2>
               <p className="heading-copy">
                 A balanced foundation across backend programming, relational
@@ -874,10 +841,9 @@ export function PortfolioClient() {
               {SKILLS.map((skill, index) => (
                 <article
                   key={skill.number}
-                  className="skill-card spotlight-card"
-                  onMouseMove={handleCardSpotlight}
+                  className="skill-card"
                   data-reveal
-                  style={{ "--reveal-delay": `${index * 65}ms` } as CSSProperties}
+                  style={{ "--reveal-delay": `${index * 60}ms` } as CSSProperties}
                 >
                   <div className="skill-top">
                     <div className="skill-icon-box">
@@ -906,20 +872,20 @@ export function PortfolioClient() {
         {/* =================================================
             PROCESS
             ================================================= */}
-        <section className="section process-section">
+        <section className="section">
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">05</span>
-              <span>HOW I WORK</span>
+              <span>How I Work</span>
             </div>
 
             <div className="heading-split" data-reveal>
               <h2 className="section-heading">
-                Simple process,{" "}
-                <em className="serif-accent">predictable delivery.</em>
+                Clear process,{" "}
+                <span className="accent-text">predictable delivery.</span>
               </h2>
               <p className="heading-copy">
-                Built so clients always know where their project stands and
+                Structured so clients always know where their project stands and
                 teams see disciplined SDLC execution from day one.
               </p>
             </div>
@@ -943,17 +909,17 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">06</span>
-              <span>CREDENTIALS &amp; EDUCATION</span>
+              <span>Credentials &amp; Education</span>
             </div>
 
             <div className="heading-split" data-reveal>
               <h2 className="section-heading">
                 Academic depth,{" "}
-                <em className="serif-accent">practical focus.</em>
+                <span className="accent-text">practical focus.</span>
               </h2>
               <p className="heading-copy">
                 Pairing computer-science degree rigor with hands-on industry
-                simulation and self-directed building.
+                simulation and self-directed product builds.
               </p>
             </div>
 
@@ -989,7 +955,7 @@ export function PortfolioClient() {
                 </div>
 
                 {CERTIFICATES.map((cert) => (
-                  <article key={cert.title} className="cert-card spotlight-card" onMouseMove={handleCardSpotlight}>
+                  <article key={cert.title} className="cert-card">
                     <div className="cert-top">
                       <span className="cert-issuer">{cert.issuer}</span>
                       <span className="timeline-badge">{cert.date}</span>
@@ -1050,7 +1016,7 @@ export function PortfolioClient() {
             ================================================= */}
         <section className="section github-band">
           <div className="container">
-            <div className="github-card spotlight-card" onMouseMove={handleCardSpotlight} data-reveal>
+            <div className="github-card" data-reveal>
               <div className="github-copy">
                 <div className="github-badge">
                   <GitHubIcon className="icon-sm" />
@@ -1058,11 +1024,11 @@ export function PortfolioClient() {
                 </div>
                 <h2>
                   Inspect how I write{" "}
-                  <em className="serif-accent">real code.</em>
+                  <span className="accent-text">real code.</span>
                 </h2>
                 <p>
-                  Browse repositories, project structures, and ongoing work on
-                  GitHub — no fluff, just clean commits and practical builds.
+                  Browse repositories, project structures, and ongoing builds on
+                  GitHub — no filler, just clean commits and practical work.
                 </p>
                 <a
                   href={PROFILE.githubUrl}
@@ -1118,14 +1084,14 @@ export function PortfolioClient() {
           <div className="container">
             <div className="section-eyebrow" data-reveal>
               <span className="eyebrow-num">07</span>
-              <span>GET IN TOUCH</span>
+              <span>Get In Touch</span>
             </div>
 
             <div className="contact-layout" data-reveal>
               <div className="contact-left">
                 <h2 className="section-heading">
                   Let&apos;s build something{" "}
-                  <em className="serif-accent">worth hiring for.</em>
+                  <span className="accent-text">worth hiring for.</span>
                 </h2>
 
                 <p className="lead-text">
@@ -1180,6 +1146,33 @@ export function PortfolioClient() {
                     </a>
                   </div>
 
+                  {PROFILE.instagramUrl && (
+                    <div className="contact-tile">
+                      <div className="contact-tile-icon">
+                        <InstagramIcon className="icon-sm" />
+                      </div>
+                      <div className="contact-tile-body">
+                        <span>INSTAGRAM</span>
+                        <a
+                          href={PROFILE.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {PROFILE.instagramHandle}
+                        </a>
+                      </div>
+                      <a
+                        href={PROFILE.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="copy-pill"
+                      >
+                        Follow
+                        <ArrowUpRightIcon className="icon-xs" />
+                      </a>
+                    </div>
+                  )}
+
                   <div className="contact-tile">
                     <div className="contact-tile-icon">
                       <MapPinIcon className="icon-sm" />
@@ -1211,6 +1204,18 @@ export function PortfolioClient() {
                     <GitHubIcon className="icon-xs" />
                     GitHub
                   </a>
+
+                  {PROFILE.instagramUrl && (
+                    <a
+                      href={PROFILE.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-ghost"
+                    >
+                      <InstagramIcon className="icon-xs" />
+                      Instagram
+                    </a>
+                  )}
 
                   {PROFILE.linkedinUrl && (
                     <a
@@ -1412,8 +1417,7 @@ export function PortfolioClient() {
         <div className="container footer-inner">
           <div className="footer-brand">
             <span className="brand">
-              {PROFILE.monogram}
-              <span className="brand-dot">.</span>
+              <span className="brand-mark">{PROFILE.monogram}</span>
             </span>
             <p>© {new Date().getFullYear()} {PROFILE.name}</p>
           </div>
@@ -1435,6 +1439,15 @@ export function PortfolioClient() {
             >
               GitHub
             </a>
+            {PROFILE.instagramUrl && (
+              <a
+                href={PROFILE.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+            )}
             <a href="#contact">Contact</a>
           </div>
 
