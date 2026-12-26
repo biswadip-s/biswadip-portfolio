@@ -30,6 +30,7 @@ import {
   SKILLS,
   SOFT_SKILLS,
 } from "../data/portfolio";
+import { BiswaChat } from "./BiswaChat";
 import { CaseStudyModal } from "./CaseStudyModal";
 import {
   ArrowUpRightIcon,
@@ -1597,6 +1598,16 @@ export function PortfolioClient() {
       >
         ↑
       </button>
+
+      {/* Animated AI Biswa Chatbot */}
+      <BiswaChat
+        showTopButton={showTopButton}
+        onOpenProject={(projectId) => {
+          const match = PROJECTS.find((p) => p.id === projectId);
+          if (match) setSelectedProject(match);
+        }}
+        onJumpToContact={(mode, context) => jumpToContact(mode, context)}
+      />
 
       {/* Interactive Case Study Modal */}
       <CaseStudyModal

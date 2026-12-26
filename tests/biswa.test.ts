@@ -118,7 +118,7 @@ describe("biswa-fallback", () => {
     assert.match(getFallbackReply("what are your skills?").text, /Java/);
     assert.match(getFallbackReply("can I hire you freelance?").text, /Shopify|web/i);
     assert.match(getFallbackReply("are you open to full-time roles?").text, /Kolkata|Remote/i);
-    assert.match(getFallbackReply("education and deloitte cert").text, /MCA.*BCA|Deloitte/is);
+    assert.match(getFallbackReply("education and deloitte cert").text, /MCA[\s\S]*BCA|Deloitte/i);
   });
 
   it("avoids inventing prices and offers direct contact", () => {
