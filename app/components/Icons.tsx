@@ -66,7 +66,7 @@ export function ArrowUpRightIcon({ className }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className}
+      className={className ? `${className} icon-arrow` : "icon-arrow"}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

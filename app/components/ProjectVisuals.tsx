@@ -6,6 +6,145 @@ interface ProjectVisualProps {
 }
 
 export function ProjectVisual({ projectId, compact = false }: ProjectVisualProps) {
+  if (projectId === "fixnear") {
+    return (
+      <div
+        className={`pv-frame pv-fixnear ${compact ? "pv-compact" : ""}`}
+        aria-hidden="true"
+      >
+        <div className="pv-chrome">
+          <div className="pv-dots">
+            <span />
+            <span />
+            <span />
+          </div>
+          <span className="pv-url">fixnear-mu.vercel.app</span>
+          <span className="pv-pill">Spring Boot · React</span>
+        </div>
+
+        <div className="pv-body">
+          <div className="pv-kpi-row">
+            <div className="pv-kpi">
+              <small>Dashboards</small>
+              <strong className="pv-accent">3 Roles</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Language</small>
+              <strong>EN / বাংলা</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Media</small>
+              <strong>GridFS</strong>
+            </div>
+          </div>
+
+          <div className="pv-table">
+            <div className="pv-table-head">
+              <span>Ticket</span>
+              <span>Status</span>
+              <span>SLA</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">FX-1042 · Streetlight</span>
+              <span className="pv-badge-ok">Resolved</span>
+              <span className="pv-mono">On time</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">FX-1049 · Road Repair</span>
+              <span className="pv-badge-blue">Assigned</span>
+              <span className="pv-mono">14h left</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">FX-1051 · Drainage</span>
+              <span className="pv-badge-info">In Review</span>
+              <span className="pv-mono">24h target</span>
+            </div>
+          </div>
+
+          <div className="pv-schema">
+            <span>Citizen</span>
+            <span>→</span>
+            <span>JWT API</span>
+            <span>→</span>
+            <span>Worker</span>
+            <span>→</span>
+            <span>Admin SLA</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (projectId === "evcharge") {
+    return (
+      <div
+        className={`pv-frame pv-evcharge ${compact ? "pv-compact" : ""}`}
+        aria-hidden="true"
+      >
+        <div className="pv-chrome">
+          <div className="pv-dots">
+            <span />
+            <span />
+            <span />
+          </div>
+          <span className="pv-url">evcharge.ops / dashboard</span>
+          <span className="pv-pill">Tomcat · MySQL</span>
+        </div>
+
+        <div className="pv-body">
+          <div className="pv-kpi-row">
+            <div className="pv-kpi">
+              <small>Free Ports</small>
+              <strong className="pv-accent">2 / 3</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Queue</small>
+              <strong>#1 FIFO</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Tariff</small>
+              <strong>14.50/kWh</strong>
+            </div>
+          </div>
+
+          <div className="pv-port-grid">
+            <div className="pv-port pv-port-free">
+              <div className="pv-port-head">
+                <span className="pv-mono">MG-P1</span>
+                <span className="pv-badge-ok">Available</span>
+              </div>
+              <small>AC 7 kW · Ready</small>
+            </div>
+            <div className="pv-port pv-port-res">
+              <div className="pv-port-head">
+                <span className="pv-mono">MG-P2</span>
+                <span className="pv-badge-info">Reserved</span>
+              </div>
+              <small>DC 50 kW · KA-01-EV</small>
+            </div>
+            <div className="pv-port pv-port-chg">
+              <div className="pv-port-head">
+                <span className="pv-mono">MG-P3</span>
+                <span className="pv-badge-blue">Charging</span>
+              </div>
+              <small>DC 150 kW · 18.4 kWh</small>
+            </div>
+          </div>
+
+          <div className="pv-schema">
+            <span>stations</span>
+            <span>→</span>
+            <span>chargers</span>
+            <span>→</span>
+            <span>charging_sessions</span>
+            <span>·</span>
+            <span>FOR UPDATE</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (projectId === "fitgo") {
     return (
       <div

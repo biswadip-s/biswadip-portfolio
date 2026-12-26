@@ -11,6 +11,8 @@ import {
 import {
   ABOUT_HIGHLIGHTS,
   CERTIFICATES,
+  CLIENT_FAQS,
+  CLIENT_GUARANTEES,
   COURSEWORK,
   EDUCATION,
   IMPACT_STATS,
@@ -19,6 +21,7 @@ import {
   PROCESS_STEPS,
   PROFILE,
   Project,
+  ProjectFilter,
   PROJECTS,
   RECRUITER_SNAPSHOT,
   ROTATING_ROLES,
@@ -79,6 +82,13 @@ export function PortfolioClient() {
   const [showTopButton, setShowTopButton] = useState(false);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [projectFilter, setProjectFilter] = useState<ProjectFilter>("All");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const visibleProjects =
+    projectFilter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.filterCategory === projectFilter);
 
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
@@ -185,7 +195,7 @@ export function PortfolioClient() {
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  const jumpToContact = useCallback((mode: InquiryMode, context?: string) => {
+  const jumpToContact = (mode: InquiryMode, context?: string) => {
     setInquiryMode(mode);
     if (context) {
       setContextField(context);
@@ -202,7 +212,7 @@ export function PortfolioClient() {
     if (section) {
       section.scrollIntoView({ behavior: "smooth" });
     }
-  }, []);
+  };
 
   const copyText = useCallback(async (text: string, type: "email" | "brief") => {
     try {
@@ -720,19 +730,49 @@ export function PortfolioClient() {
               </p>
             </div>
 
+            <div className="project-filter-bar" role="tablist" aria-label="Filter projects" data-reveal>
+              {(["All", "Full-Stack", "Shopify"] as ProjectFilter[]).map((tab) => {
+                const count =
+                  tab === "All"
+                    ? PROJECTS.length
+                    : PROJECTS.filter((p) => p.filterCategory === tab).length;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={projectFilter === tab}
+                    className={`filter-pill ${projectFilter === tab ? "is-active" : ""}`}
+                    onClick={() => setProjectFilter(tab)}
+                  >
+                    <span>{tab}</span>
+                    <span className="filter-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="projects-stack">
-              {PROJECTS.map((project, index) => (
+              {visibleProjects.map((project, index) => (
                 <article
-                  key={project.id}
-                  className={`project-showcase ${
+                  key={`${projectFilter}-${project.id}`}
+                  className={`project-showcase project-enter ${
                     index % 2 === 1 ? "is-reversed" : ""
                   }`}
-                  data-reveal
                 >
                   <div className="project-info">
                     <div className="project-meta-row">
                       <span className="project-num">{project.number}</span>
                       <span className="project-cat">{project.category}</span>
+                      {project.badge && (
+                        <span
+                          className={`project-status-badge ${
+                            project.badge === "Live" ? "is-live" : ""
+                          }`}
+                        >
+                          {project.badge}
+                        </span>
+                      )}
                     </div>
 
                     <h3>{project.title}</h3>
@@ -765,6 +805,30 @@ export function PortfolioClient() {
                         Read Case Study
                         <ArrowUpRightIcon className="icon-xs" />
                       </button>
+
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary"
+                        >
+                          {project.filterCategory === "Shopify" ? "Live Store" : "Live Demo"}
+                          <ArrowUpRightIcon className="icon-xs" />
+                        </a>
+                      )}
+
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-ghost"
+                        >
+                          <GitHubIcon className="icon-xs" />
+                          Source Code
+                        </a>
+                      )}
 
                       <button
                         type="button"
@@ -897,6 +961,20 @@ export function PortfolioClient() {
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </article>
+              ))}
+            </div>
+
+            <div className="guarantees-grid" data-reveal>
+              {CLIENT_GUARANTEES.map((item) => (
+                <div key={item.title} className="guarantee-item">
+                  <span className="guarantee-icon">
+                    <CheckIcon className="icon-xs" />
+                  </span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -1058,8 +1136,8 @@ export function PortfolioClient() {
                     <span className="tok-str">&quot;Software Developer&quot;</span>,
                     {"\n"}  stack: [
                     <span className="tok-str">&quot;Java&quot;</span>,{" "}
-                    <span className="tok-str">&quot;SQL&quot;</span>,{" "}
-                    <span className="tok-str">&quot;JS&quot;</span>,{" "}
+                    <span className="tok-str">&quot;MySQL&quot;</span>,{" "}
+                    <span className="tok-str">&quot;Servlets&quot;</span>,{" "}
                     <span className="tok-str">&quot;Liquid&quot;</span>],
                     {"\n"}  focus:{" "}
                     <span className="tok-str">&quot;Clean UX &amp; solid logic&quot;</span>,
@@ -1078,12 +1156,65 @@ export function PortfolioClient() {
         </section>
 
         {/* =================================================
+            FAQ ACCORDION
+            ================================================= */}
+        <section className="section faq-section">
+          <div className="container">
+            <div className="faq-layout" data-reveal>
+              <div className="faq-heading">
+                <div className="section-eyebrow">
+                  <span className="eyebrow-num">07</span>
+                  <span>Quick Answers</span>
+                </div>
+                <h2 className="section-heading">
+                  Common questions{" "}
+                  <span className="accent-text">before we start.</span>
+                </h2>
+                <p className="body-text">
+                  Straightforward answers on turnaround, project scope, and how
+                  we work together.
+                </p>
+              </div>
+
+              <div className="faq-list">
+                {CLIENT_FAQS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div
+                      key={item.question}
+                      className={`faq-item ${isOpen ? "is-open" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="faq-trigger"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      >
+                        <span>{item.question}</span>
+                        <span className="faq-plus" aria-hidden="true">
+                          +
+                        </span>
+                      </button>
+                      <div className="faq-panel">
+                        <div className="faq-panel-inner">
+                          <p>{item.answer}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================
             CONTACT + INTERACTIVE BRIEF BUILDER
             ================================================= */}
         <section id="contact" className="section contact-section">
           <div className="container">
             <div className="section-eyebrow" data-reveal>
-              <span className="eyebrow-num">07</span>
+              <span className="eyebrow-num">08</span>
               <span>Get In Touch</span>
             </div>
 

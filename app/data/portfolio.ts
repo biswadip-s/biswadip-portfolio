@@ -41,9 +41,14 @@ export const NAVIGATION = [
 
 export const IMPACT_STATS = [
   {
+    value: "4",
+    label: "Featured client & engineering builds",
+    detail: "FixNear · EVQueue · FitGo · GrahaRatna",
+  },
+  {
     value: "~49%",
     label: "Less manual tracking",
-    detail: "FitGo full-stack app",
+    detail: "FitGo SQL workflow",
   },
   {
     value: "95%",
@@ -54,11 +59,6 @@ export const IMPACT_STATS = [
     value: "6 hrs",
     label: "Dev effort saved / week",
     detail: "Reusable Liquid sections",
-  },
-  {
-    value: "7.16",
-    label: "BCA CGPA · MCA ’27",
-    detail: "RCCIIT, Kolkata",
   },
 ] as const;
 
@@ -87,11 +87,53 @@ export const ABOUT_HIGHLIGHTS = [
 
 export const RECRUITER_SNAPSHOT = [
   { label: "Target Roles", value: "Software, Java, or Full Stack Developer" },
-  { label: "Core Stack", value: "Java · SQL · JavaScript · HTML5 · CSS3 · Liquid" },
+  { label: "Core Stack", value: "Java · Servlets/JSP · SQL · JavaScript · Liquid" },
   { label: "Education", value: "MCA (2027) · BCA (2025, CGPA 7.16/10)" },
   { label: "Work Mode", value: "On-site Kolkata · Remote across India" },
   { label: "Languages", value: "English · Hindi · Bengali (Native)" },
   { label: "Availability", value: "Immediate for freelance & entry-level roles" },
+] as const;
+
+export const CLIENT_GUARANTEES = [
+  {
+    title: "< 24 hr response",
+    detail: "Direct communication on email or WhatsApp — no middlemen.",
+  },
+  {
+    title: "Fixed, clear scope",
+    detail: "Agreed timeline, milestones, and deliverables before coding starts.",
+  },
+  {
+    title: "Mobile + desktop QA",
+    detail: "Checked across phones, tablets, and laptops before handover.",
+  },
+  {
+    title: "Clean code handover",
+    detail: "Readable architecture, setup notes, and zero lock-in.",
+  },
+] as const;
+
+export const CLIENT_FAQS = [
+  {
+    question: "How quickly can you start on a freelance project?",
+    answer:
+      "Immediately. Send a quick brief with your goal and target date — I'll reply within 24 hours with a clear plan, realistic timeline, and straightforward estimate.",
+  },
+  {
+    question: "What types of projects do you deliver best?",
+    answer:
+      "Shopify Liquid theme customization and speed/mobile optimization, custom Java & MySQL web apps (booking systems, queues, dashboards, CRUD tools), and sharp responsive websites.",
+  },
+  {
+    question: "Will my site or app look smooth on both phones and laptops?",
+    answer:
+      "Yes — every build is designed mobile-first with clean typography, comfortable touch targets, smooth interactions, and cross-screen layout checks before delivery.",
+  },
+  {
+    question: "Are you open to full-time roles and internships too?",
+    answer:
+      "Yes. I'm available for entry-level Software Developer, Java Developer, and Full Stack roles on-site in Kolkata or remote across India.",
+  },
 ] as const;
 
 export interface ServiceOffering {
@@ -143,7 +185,9 @@ export const SERVICES: ServiceOffering[] = [
   },
 ];
 
-export type ProjectId = "fitgo" | "graharatna";
+export type ProjectId = "fixnear" | "evcharge" | "fitgo" | "graharatna";
+
+export type ProjectFilter = "All" | "Full-Stack" | "Shopify";
 
 export interface ProjectMetric {
   value: string;
@@ -152,8 +196,10 @@ export interface ProjectMetric {
 
 export interface Project {
   id: ProjectId;
+  filterCategory: Exclude<ProjectFilter, "All">;
   number: string;
   category: string;
+  badge?: string;
   title: string;
   subtitle: string;
   summary: string;
@@ -165,12 +211,90 @@ export interface Project {
   contributions: string[];
   highlights: { label: string; detail: string }[];
   inquiryContext: string;
+  repoUrl?: string;
+  liveUrl?: string;
 }
 
 export const PROJECTS: Project[] = [
   {
-    id: "fitgo",
+    id: "fixnear",
+    filterCategory: "Full-Stack",
     number: "01",
+    category: "Full-Stack · Spring Boot & React",
+    badge: "Live",
+    title: "FixNear",
+    subtitle: "Civic Problem Reporting & Resolution Portal",
+    summary:
+      "A live multi-role platform where citizens report civic issues with photo evidence, workers track assignments, and admins monitor SLA resolution — with English & বাংলা support.",
+    problem:
+      "Civic complaints reported through disconnected calls or messages often get lost with no tracking ID, no photo verification, and zero accountability on response times.",
+    approach:
+      "Built a Spring Boot 3.4 REST API (Java 21) with JWT authentication, role-based dashboards (Citizen, Worker, Admin), MongoDB Atlas + GridFS media storage, and an automated SLA scheduler, paired with a responsive React 18 frontend.",
+    outcome:
+      "Shipped live across Vercel and Render with real-time complaint tracking IDs, proof-of-work photo uploads, bilingual UI (English / বাংলা), and transparent resolution status from submission to close.",
+    stack: ["Java 21", "Spring Boot", "React", "MongoDB", "JWT", "GridFS"],
+    metrics: [
+      { value: "3 roles", label: "Citizen · Worker · Admin" },
+      { value: "EN / বাংলা", label: "Bilingual interface" },
+      { value: "Live", label: "Vercel + Render cloud" },
+    ],
+    contributions: [
+      "Architected Spring Boot REST APIs with stateless JWT authentication and role-based access control.",
+      "Implemented MongoDB GridFS storage for uploading and streaming photo proof directly inside complaints.",
+      "Built a scheduled SLA monitor to flag overdue civic tickets and keep department response times visible.",
+      "Designed three responsive React dashboards with tracking IDs, status filters, and English / বাংলা switching.",
+      "Containerized the backend with Docker and deployed live on Render and Vercel.",
+    ],
+    highlights: [
+      { label: "Security", detail: "JWT auth filter with role-scoped endpoints for citizens, workers, and admins" },
+      { label: "Media", detail: "GridFS proof-photo upload and retrieval without external storage bloat" },
+      { label: "Accessibility", detail: "Clean bilingual UX designed for fast reporting on mobile phones" },
+    ],
+    inquiryContext: "Full-Stack SaaS / Portal App (like FixNear)",
+    liveUrl: "https://fixnear-mu.vercel.app",
+    repoUrl: "https://github.com/biswadip-s/fixnear",
+  },
+  {
+    id: "evcharge",
+    filterCategory: "Full-Stack",
+    number: "02",
+    category: "Full-Stack Java · MySQL",
+    badge: "New",
+    title: "EVCharge Operations",
+    subtitle: "EV Charging Station Queue & Billing System",
+    summary:
+      "A transactional Java MVC web app that reserves charging ports, manages station waiting queues in strict FIFO order, tracks kWh consumption, and calculates bills with printable receipts.",
+    problem:
+      "When charging ports fill up, manual bookings lead to double-assigned bays, unfair wait ordering, lost kWh readings, and billing errors whenever tariff rates change.",
+    approach:
+      "Built on Jakarta Servlet 6.0, JSP, JDBC, and MySQL 8.0 (Apache Tomcat 10.1) using row-level locking (`SELECT ... FOR UPDATE`) inside transactions. Added an operator dashboard, port maintenance locks, tariff snapshots per session, live fee preview, printable receipts, and CSV export.",
+    outcome:
+      "Eliminated double bookings with atomic reservation transactions, automatically promoted queued vehicles the moment a port frees up, and delivered clean server-side BigDecimal billing across desktop and mobile screens.",
+    stack: ["Java", "Servlets / JSP", "JDBC", "MySQL 8.0", "Tomcat 10.1", "MVC"],
+    metrics: [
+      { value: "FIFO", label: "Auto-assigned waiting queue" },
+      { value: "ACID", label: "Row-locked transactions" },
+      { value: "6 routes", label: "Dashboard, billing & CSV" },
+    ],
+    contributions: [
+      "Engineered atomic port reservation and FIFO queue fallback using MySQL transactions and SELECT ... FOR UPDATE row locking.",
+      "Automated queue promotion whenever a session completes, a reservation is cancelled, a port leaves maintenance, or a new port is added.",
+      "Implemented server-side BigDecimal fee billing (kWh × rate) with tariff snapshots so future rate updates never alter past invoices.",
+      "Built an XSS-escaped JSP operator UI with live fee preview modal, elapsed-time kWh estimator, printable receipts, and CSV export.",
+      "Structured clean MVC layers (Models, DAOs, Servlets, DBConnection via external db.properties) with PreparedStatements throughout.",
+    ],
+    highlights: [
+      { label: "Concurrency", detail: "Transaction locking prevents two vehicles from reserving the same bay" },
+      { label: "Billing", detail: "Authoritative BigDecimal kWh math with printable invoice view" },
+      { label: "Security", detail: "Parameterized SQL, HTML escaping, and Post-Redirect-Get flows" },
+    ],
+    inquiryContext: "Java / SQL Booking, Queue, or Billing System (like EVCharge Operations)",
+    repoUrl: "https://github.com/biswadip-s/EVChargingQueue",
+  },
+  {
+    id: "fitgo",
+    filterCategory: "Full-Stack",
+    number: "03",
     category: "Full-Stack Application",
     title: "FitGo",
     subtitle: "Fitness & Grocery Management System",
@@ -201,11 +325,14 @@ export const PROJECTS: Project[] = [
       { label: "Experience", detail: "Fast, uncluttered responsive views built for everyday tracking" },
     ],
     inquiryContext: "Full-Stack / Database-Backed Web Application (like FitGo)",
+    repoUrl: "https://github.com/biswadip-s/FitGo",
   },
   {
     id: "graharatna",
-    number: "02",
+    filterCategory: "Shopify",
+    number: "04",
     category: "Ecommerce · Shopify",
+    badge: "Live",
     title: "GrahaRatna",
     subtitle: "Shopify Store Optimization",
     summary:
@@ -235,6 +362,7 @@ export const PROJECTS: Project[] = [
       { label: "Maintainability", detail: "Refactored front-end styling that scales cleanly with new pages" },
     ],
     inquiryContext: "Shopify Store Customization & Optimization (like GrahaRatna)",
+    liveUrl: "https://www.graharatna.store/",
   },
 ];
 
@@ -274,8 +402,8 @@ export const SKILLS: SkillGroup[] = [
     title: "Backend & Databases",
     category: "Data Layer",
     description:
-      "Designing normalized relational schemas, dependable CRUD workflows, and REST API foundations.",
-    tags: ["SQL", "DBMS", "CRUD", "REST APIs"],
+      "Designing normalized relational schemas, transactional JDBC workflows, Servlets/JSP, and REST APIs.",
+    tags: ["MySQL", "Servlets / JSP", "JDBC", "REST APIs"],
   },
   {
     number: "04",
@@ -301,8 +429,8 @@ export const SKILLS: SkillGroup[] = [
     title: "Tools & Workflow",
     category: "Delivery",
     description:
-      "Managing codebases cleanly with version control, structured iterations, and modern dev tooling.",
-    tags: ["Git", "GitHub", "VS Code"],
+      "Managing codebases cleanly with version control, Tomcat deployment, structured iterations, and modern tooling.",
+    tags: ["Git", "GitHub", "Tomcat", "VS Code"],
   },
 ];
 

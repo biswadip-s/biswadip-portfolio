@@ -148,14 +148,26 @@ export function CaseStudyModal({
             <ArrowUpRightIcon className="icon-xs" />
           </button>
 
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              Visit Live Site
+              <ArrowUpRightIcon className="icon-xs" />
+            </a>
+          )}
+
           <a
-            href={PROFILE.githubUrl}
+            href={project.repoUrl || PROFILE.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-ghost"
           >
             <GitHubIcon className="icon-xs" />
-            Explore GitHub
+            {project.repoUrl ? "View Source" : "Explore GitHub"}
           </a>
         </div>
       </div>
