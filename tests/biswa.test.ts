@@ -13,6 +13,8 @@ import {
   RATE_LIMIT_WINDOW_MS,
   resetRateLimitsForTests,
 } from "../app/lib/biswa-rate-limit.ts";
+import { POST, validateAndSanitizeMessages } from "../app/api/chat/route.ts";
+import type { ChatStreamEvent } from "../app/lib/biswa-types.ts";
 
 describe("biswa-knowledge", () => {
   it("exports expected input limits", () => {
@@ -170,5 +172,125 @@ describe("biswa-rate-limit", () => {
 
     // Resets cleanly after full window
     assert.equal(checkRateLimit("ip-1", t0 + RATE_LIMIT_WINDOW_MS + 1).allowed, true);
+  });
+});
+
+async function readNdjson(response: Response): Promise<ChatStreamEvent[]> {
+  const raw = await response.text();
+  return raw
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as ChatStreamEvent);
+}
+
+describe("api/chat", () => {
+  it("validates and sanitizes malformed or abusive payloads", () => {
+    assert.equal(validateAndSanitizeMessages(null), null);
+    assert.equal(validateAndSanitizeMessages({}), null);
+    assert.equal(validateAndSanitizeMessages({ messages: [] }), null);
+    assert.equal(
+      validateAndSanitizeMessages({ messages: [{ role: "system", content: "hack" }] }),
+      null,
+    );
+    assert.equal(
+      validateAndSanitizeMessages({ messages: [{ role: "user", content: "   " }] }),
+      null,
+    );
+    assert.equal(
+      validateAndSanitizeMessages({ messages: [{ role: "assistant", content: "hi" }] }),
+      null,
+    );
+
+    const longText = "a".repeat(MAX_MESSAGE_CHARS + 200);
+    const turns = Array.from({ length: MAX_HISTORY_TURNS + 4 }, (_, i) => ({
+      role: i % 2 === 0 ? "assistant" : "user",
+      content: `  turn ${i} ${i === MAX_HISTORY_TURNS + 3 ? longText : ""}  `,
+    }));
+
+    const sanitized = validateAndSanitizeMessages({ messages: turns });
+    assert.ok(sanitized !== null);
+    assert.equal(sanitized.length, MAX_HISTORY_TURNS);
+    assert.equal(sanitized.at(-1)?.role, "user");
+    assert.equal(sanitized.at(-1)?.content.length, MAX_MESSAGE_CHARS);
+    assert.ok(!sanitized[0].content.startsWith(" "));
+  });
+
+  it("returns 400 for malformed JSON body", async () => {
+    resetRateLimitsForTests();
+    const req = new Request("http://localhost/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.1" },
+      body: "{not-json",
+    });
+    const res = await POST(req);
+    assert.equal(res.status, 400);
+  });
+
+  it("streams fallback NDJSON when GEMINI_API_KEY is missing", async () => {
+    resetRateLimitsForTests();
+    const prevKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+
+    try {
+      const req = new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.2" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: "tell me about fixnear" }],
+        }),
+      });
+      const res = await POST(req);
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get("content-type") ?? "", /application\/x-ndjson/);
+
+      const events = await readNdjson(res);
+      assert.equal(events[0]?.type, "meta");
+      if (events[0]?.type === "meta") {
+        assert.equal(events[0].source, "fallback");
+        assert.ok(events[0].actions.some((a) => a.type === "project" && a.projectId === "fixnear"));
+      }
+      assert.ok(events.some((e) => e.type === "delta" && e.text.includes("FixNear")));
+      assert.equal(events.at(-1)?.type, "done");
+    } finally {
+      if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    }
+  });
+
+  it("returns 429 NDJSON with Retry-After after exceeding rate limit", async () => {
+    resetRateLimitsForTests();
+    const prevKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+
+    try {
+      for (let i = 0; i < RATE_LIMIT_MAX_REQUESTS; i++) {
+        const req = new Request("http://localhost/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.99" },
+          body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+        });
+        const okRes = await POST(req);
+        assert.equal(okRes.status, 200);
+      }
+
+      const blockedReq = new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.99" },
+        body: JSON.stringify({ messages: [{ role: "user", content: "hi again" }] }),
+      });
+      const res = await POST(blockedReq);
+      assert.equal(res.status, 429);
+      assert.ok(Number(res.headers.get("retry-after")) >= 1);
+
+      const events = await readNdjson(res);
+      assert.equal(events[0]?.type, "meta");
+      if (events[0]?.type === "meta") {
+        assert.equal(events[0].source, "rate_limit");
+      }
+      assert.ok(events.some((e) => e.type === "delta" && /email|whatsapp/i.test(e.text)));
+      assert.equal(events.at(-1)?.type, "done");
+    } finally {
+      if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    }
   });
 });
