@@ -49,8 +49,8 @@ export function getFallbackReply(
 
   const q = userMessage.trim().toLowerCase();
 
-  // Greetings (English + core Hindi/Bengali)
-  if (/^(hi+|hello+|hey+|yo+|good\s*(morning|afternoon|evening)|namaste|হ্যালো|নমস্কার|नमस्ते|हाय|हेलो)\b[!.,\s]*$/i.test(q)) {
+  // Greetings (English + core Hindi/Bengali; Unicode-safe end boundary)
+  if (/^(?:hi+|hello+|hey+|yo+|good\s*(?:morning|afternoon|evening)|namaste|হ্যালো|নমস্কার|नमस्ते|हाय|हेलो)(?=$|[\s!.,?।])[!.,?।\s]*$/i.test(q)) {
     return {
       source: "fallback",
       text: `Hey! I'm Biswa, the AI version of ${PROFILE.firstName}. Ask me about his projects (FixNear, EVCharge Operations, FitGo, GrahaRatna), skills, freelance services, full-time availability, or how to get in touch.`,

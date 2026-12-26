@@ -2,6 +2,7 @@ import { getFallbackReply } from "../../lib/biswa-fallback.ts";
 import {
   buildBiswaSystemInstruction,
   deriveActions,
+  formatConversationInput,
   MAX_HISTORY_TURNS,
   MAX_MESSAGE_CHARS,
 } from "../../lib/biswa-knowledge.ts";
@@ -12,6 +13,8 @@ export const runtime = "nodejs";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const UPSTREAM_TIMEOUT_MS = 15_000;
+const MAX_REQUEST_BYTES = 32_768;
+const MAX_RAW_MESSAGES = 50;
 
 function encodeEvent(event: ChatStreamEvent): Uint8Array {
   return new TextEncoder().encode(`${JSON.stringify(event)}\n`);
@@ -51,7 +54,9 @@ function getClientKey(request: Request): string {
 export function validateAndSanitizeMessages(body: unknown): ApiChatMessage[] | null {
   if (!body || typeof body !== "object") return null;
   const rawMessages = (body as { messages?: unknown }).messages;
-  if (!Array.isArray(rawMessages) || rawMessages.length === 0) return null;
+  if (!Array.isArray(rawMessages) || rawMessages.length === 0 || rawMessages.length > MAX_RAW_MESSAGES) {
+    return null;
+  }
 
   const cleaned: ApiChatMessage[] = [];
   for (const item of rawMessages) {
@@ -73,22 +78,28 @@ export function validateAndSanitizeMessages(body: unknown): ApiChatMessage[] | n
   return sliced;
 }
 
-function formatConversationInput(messages: ApiChatMessage[]): string {
-  if (messages.length === 1) {
-    return messages[0].content;
-  }
-  const transcript = messages
-    .slice(0, -1)
-    .map((m) => `${m.role === "user" ? "Visitor" : "Biswa"}: ${m.content}`)
-    .join("\n");
-  const latest = messages[messages.length - 1].content;
-  return `Previous conversation:\n${transcript}\n\nLatest visitor message:\n${latest}`;
-}
-
 export async function POST(request: Request): Promise<Response> {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const parsedLength = Number(contentLengthHeader);
+    if (Number.isFinite(parsedLength) && parsedLength > MAX_REQUEST_BYTES) {
+      return Response.json({ error: "Request body is too large." }, { status: 413 });
+    }
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return Response.json({ error: "Unable to read request body." }, { status: 400 });
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
+    return Response.json({ error: "Request body is too large." }, { status: 413 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
@@ -128,13 +139,44 @@ export async function POST(request: Request): Promise<Response> {
 
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const initialActions = deriveActions(lastUserMessage);
+  let abortController = new AbortController();
+  let streamClosed = false;
 
   const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      streamClosed = true;
+      abortController.abort();
+    },
     async start(controller) {
       let emittedText = "";
       let metaSent = false;
-      const abortController = new AbortController();
+      abortController = new AbortController();
+      const onRequestAbort = () => abortController.abort();
+      if (request.signal.aborted) {
+        abortController.abort();
+      } else {
+        request.signal.addEventListener("abort", onRequestAbort, { once: true });
+      }
       const timeoutId = setTimeout(() => abortController.abort(), UPSTREAM_TIMEOUT_MS);
+
+      const safeEnqueue = (event: ChatStreamEvent) => {
+        if (streamClosed) return;
+        try {
+          controller.enqueue(encodeEvent(event));
+        } catch {
+          streamClosed = true;
+        }
+      };
+
+      const safeClose = () => {
+        if (streamClosed) return;
+        streamClosed = true;
+        try {
+          controller.close();
+        } catch {
+          // already closed/cancelled
+        }
+      };
 
       try {
         const { GoogleGenAI } = await import("@google/genai");
@@ -152,50 +194,52 @@ export async function POST(request: Request): Promise<Response> {
         );
 
         for await (const event of responseStream) {
-          if (abortController.signal.aborted) break;
+          if (abortController.signal.aborted || streamClosed) break;
           if (event.event_type === "step.delta" && event.delta?.type === "text") {
             const chunk = event.delta.text ?? "";
             if (!chunk) continue;
             if (!metaSent) {
-              controller.enqueue(
-                encodeEvent({ type: "meta", source: "ai", actions: initialActions }),
-              );
+              safeEnqueue({ type: "meta", source: "ai", actions: initialActions });
               metaSent = true;
             }
             emittedText += chunk;
-            controller.enqueue(encodeEvent({ type: "delta", text: chunk }));
+            safeEnqueue({ type: "delta", text: chunk });
           }
         }
 
-        if (!emittedText) {
-          const fallback = getFallbackReply(lastUserMessage);
-          controller.enqueue(
-            encodeEvent({ type: "meta", source: "fallback", actions: fallback.actions }),
-          );
-          controller.enqueue(encodeEvent({ type: "delta", text: fallback.text }));
-        } else {
-          // Refine actions deterministically once full reply is known
-          const refinedActions = deriveActions(lastUserMessage, emittedText);
-          if (JSON.stringify(refinedActions) !== JSON.stringify(initialActions)) {
-            controller.enqueue(
-              encodeEvent({ type: "meta", source: "ai", actions: refinedActions }),
-            );
+        if (!request.signal.aborted && !streamClosed) {
+          if (!emittedText) {
+            const fallback = getFallbackReply(lastUserMessage);
+            safeEnqueue({ type: "meta", source: "fallback", actions: fallback.actions });
+            safeEnqueue({ type: "delta", text: fallback.text });
+          } else if (!abortController.signal.aborted) {
+            const refinedActions = deriveActions(lastUserMessage, emittedText);
+            if (JSON.stringify(refinedActions) !== JSON.stringify(initialActions)) {
+              safeEnqueue({ type: "meta", source: "ai", actions: refinedActions });
+            }
           }
         }
       } catch {
-        if (!emittedText) {
+        if (!request.signal.aborted && !streamClosed) {
           const fallback = getFallbackReply(lastUserMessage);
-          if (!metaSent) {
-            controller.enqueue(
-              encodeEvent({ type: "meta", source: "fallback", actions: fallback.actions }),
-            );
+          if (!emittedText) {
+            if (!metaSent) {
+              safeEnqueue({ type: "meta", source: "fallback", actions: fallback.actions });
+            }
+            safeEnqueue({ type: "delta", text: fallback.text });
+          } else {
+            safeEnqueue({ type: "meta", source: "fallback", actions: fallback.actions });
+            safeEnqueue({
+              type: "delta",
+              text: "\n\n(Live connection dropped — try again or reach Biswadip directly via Email/WhatsApp below.)",
+            });
           }
-          controller.enqueue(encodeEvent({ type: "delta", text: fallback.text }));
         }
       } finally {
         clearTimeout(timeoutId);
-        controller.enqueue(encodeEvent({ type: "done" }));
-        controller.close();
+        request.signal.removeEventListener("abort", onRequestAbort);
+        safeEnqueue({ type: "done" });
+        safeClose();
       }
     },
   });

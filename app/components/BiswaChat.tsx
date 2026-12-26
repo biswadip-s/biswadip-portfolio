@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { PROFILE, type ProjectId } from "../data/portfolio.ts";
-import { MAX_MESSAGE_CHARS } from "../lib/biswa-knowledge.ts";
+import { MAX_MESSAGE_CHARS, sanitizeStoredMessages } from "../lib/biswa-knowledge.ts";
 import type {
   BiswaMood,
   ChatAction,
@@ -45,6 +45,7 @@ const STARTER_CHIPS = [
 
 interface BiswaChatProps {
   showTopButton: boolean;
+  hasOpenModal?: boolean;
   onOpenProject: (projectId: ProjectId) => void;
   onJumpToContact: (mode: "freelance" | "fulltime", context: string) => void;
 }
@@ -105,6 +106,7 @@ function getSourceNote(source?: ChatSource): string | null {
 
 export function BiswaChat({
   showTopButton,
+  hasOpenModal = false,
   onOpenProject,
   onJumpToContact,
 }: BiswaChatProps) {
@@ -129,9 +131,9 @@ export function BiswaChat({
       try {
         const saved = window.sessionStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved) as ChatMessage[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setMessages(parsed.slice(-24));
+          const sanitized = sanitizeStoredMessages(JSON.parse(saved));
+          if (sanitized.length > 0) {
+            setMessages(sanitized);
           }
         }
         const nudgeDismissed = window.sessionStorage.getItem(NUDGE_DISMISSED_KEY);
@@ -210,18 +212,21 @@ export function BiswaChat({
     setOpen(true);
   }, [dismissNudge]);
 
-  /* Escape key closes drawer and restores focus */
+  /* Escape key closes drawer and restores focus unless a higher modal is open */
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (hasOpenModal || document.querySelector('[aria-modal="true"]')) {
+          return;
+        }
         event.preventDefault();
         closeDrawer();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, closeDrawer]);
+  }, [open, hasOpenModal, closeDrawer]);
 
   const scheduleHappyReset = useCallback((hasActions: boolean) => {
     if (happyTimerRef.current !== null) {
@@ -366,8 +371,8 @@ export function BiswaChat({
       } finally {
         if (abortRef.current === controller) {
           abortRef.current = null;
+          setIsSending(false);
         }
-        setIsSending(false);
       }
     },
     [isSending, messages, scheduleHappyReset],

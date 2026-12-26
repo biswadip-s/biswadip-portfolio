@@ -1602,6 +1602,7 @@ export function PortfolioClient() {
       {/* Animated AI Biswa Chatbot */}
       <BiswaChat
         showTopButton={showTopButton}
+        hasOpenModal={Boolean(selectedProject)}
         onOpenProject={(projectId) => {
           const match = PROJECTS.find((p) => p.id === projectId);
           if (match) setSelectedProject(match);
