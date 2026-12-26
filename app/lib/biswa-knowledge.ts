@@ -187,7 +187,7 @@ export function deriveActions(userText: string, replyText = ""): ChatAction[] {
     });
   }
 
-  if (/\bhire\b|\bfreelance\b|\bprice\b|\bcost\b|\bquote\b|\brate\b|\bbudget\b|\bproject\b|\bwebsite\b|\bbuild\b|\bshopify\b/.test(combined)) {
+  if (/\bhire\b|\bfreelance\b|\bprices?\b|\bcosts?\b|\bquotes?\b|\brates?\b|\bbudget\b|\bprojects?\b|\bwebsites?\b|\bbuilds?\b|\bshopify\b/.test(combined)) {
     addUniqueAction(actions, {
       type: "contact",
       mode: "freelance",
@@ -198,7 +198,7 @@ export function deriveActions(userText: string, replyText = ""): ChatAction[] {
     });
   }
 
-  if (/\bjob\b|\brole\b|\bintern\b|\bfull[\s-]?time\b|\brecruit\b|\bhiring team\b/.test(combined)) {
+  if (/\bjobs?\b|\broles?\b|\bintern(?:ship)?s?\b|\bfull[\s-]?time\b|\brecruit|\bhiring team\b/.test(combined)) {
     addUniqueAction(actions, {
       type: "contact",
       mode: "fulltime",
@@ -223,7 +223,7 @@ export function deriveActions(userText: string, replyText = ""): ChatAction[] {
     });
   }
 
-  if (/\bskill\b|\bstack\b|\btech\b|\bjava\b|\bsql\b|\bmysql\b|\bjavascript\b|\breact\b/.test(combined)) {
+  if (/\bskills?\b|\bstacks?\b|\btech\b|\bjava\b|\bsql\b|\bmysql\b|\bjavascript\b|\breact\b/.test(combined)) {
     addUniqueAction(actions, {
       type: "section",
       sectionId: "skills",
