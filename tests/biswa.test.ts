@@ -29,6 +29,7 @@ describe("biswa-knowledge", () => {
 
     assert.match(prompt, /Biswadip Samadder/);
     assert.match(prompt, /biswadipsamadder@gmail\.com/);
+    assert.match(prompt, /LedgerFlow/);
     assert.match(prompt, /FixNear/);
     assert.match(prompt, /EVCharge Operations/);
     assert.match(prompt, /FitGo/);
@@ -102,6 +103,7 @@ describe("biswa-fallback", () => {
 
   it("answers accurately about each featured project", () => {
     const cases: Array<[string, string, string]> = [
+      ["tell me about ledgerflow invoice", "LedgerFlow", "ledgerflow"],
       ["tell me about fixnear", "FixNear", "fixnear"],
       ["what is evcharge queue?", "EVCharge Operations", "evcharge"],
       ["explain fitgo", "FitGo", "fitgo"],

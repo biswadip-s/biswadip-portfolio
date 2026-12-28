@@ -164,6 +164,14 @@ export function deriveActions(userText: string, replyText = ""): ChatAction[] {
   const combined = `${userText}\n${replyText}`.toLowerCase();
   const actions: ChatAction[] = [];
 
+  if (/\bledgerflow\b|auto-?accountant|invoice|receipt|double-?entry|prisma|postgresql/.test(combined)) {
+    addUniqueAction(actions, {
+      type: "project",
+      projectId: "ledgerflow",
+      label: "Open LedgerFlow",
+    });
+  }
+
   if (/\bfixnear\b|civic|complaint|spring boot|gridfs|বিন|বাংলা/.test(combined)) {
     addUniqueAction(actions, {
       type: "project",

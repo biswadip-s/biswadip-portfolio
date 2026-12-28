@@ -6,6 +6,75 @@ interface ProjectVisualProps {
 }
 
 export function ProjectVisual({ projectId, compact = false }: ProjectVisualProps) {
+  if (projectId === "ledgerflow") {
+    return (
+      <div
+        className={`pv-frame pv-ledgerflow ${compact ? "pv-compact" : ""}`}
+        aria-hidden="true"
+      >
+        <div className="pv-chrome">
+          <div className="pv-dots">
+            <span />
+            <span />
+            <span />
+          </div>
+          <span className="pv-url">ledgerflow.app / review</span>
+          <span className="pv-pill">Next.js · Prisma</span>
+        </div>
+
+        <div className="pv-body">
+          <div className="pv-kpi-row">
+            <div className="pv-kpi">
+              <small>Math Gate</small>
+              <strong className="pv-accent">±0.02</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Ledger</small>
+              <strong>Debit=Credit</strong>
+            </div>
+            <div className="pv-kpi">
+              <small>Currencies</small>
+              <strong>USD · EUR</strong>
+            </div>
+          </div>
+
+          <div className="pv-table">
+            <div className="pv-table-head">
+              <span>Document</span>
+              <span>Status</span>
+              <span>Account</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">Vercel Inc. · $43.20</span>
+              <span className="pv-badge-ok">Verified</span>
+              <span className="pv-mono">5300 SaaS</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">Office Depot · $95.72</span>
+              <span className="pv-badge-info">Math Flag</span>
+              <span className="pv-mono">Review</span>
+            </div>
+            <div className="pv-table-row">
+              <span className="pv-mono">Hetzner GmbH · €34.51</span>
+              <span className="pv-badge-blue">Posted</span>
+              <span className="pv-mono">2100 Card</span>
+            </div>
+          </div>
+
+          <div className="pv-schema">
+            <span>Upload</span>
+            <span>→</span>
+            <span>Gemini / Mock</span>
+            <span>→</span>
+            <span>Decimal Check</span>
+            <span>→</span>
+            <span>Double-Entry</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (projectId === "fixnear") {
     return (
       <div

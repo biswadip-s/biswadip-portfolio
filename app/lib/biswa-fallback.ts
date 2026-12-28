@@ -18,7 +18,7 @@ export interface FallbackReply {
   source: ChatSource;
 }
 
-function formatProjectReply(id: "fixnear" | "evcharge" | "fitgo" | "graharatna"): string {
+function formatProjectReply(id: "ledgerflow" | "fixnear" | "evcharge" | "fitgo" | "graharatna"): string {
   const project = PROJECTS.find((p) => p.id === id);
   if (!project) return `Check out the Work section to explore ${PROFILE.firstName}'s featured builds.`;
   const links = [
@@ -53,7 +53,7 @@ export function getFallbackReply(
   if (/^(?:hi+|hello+|hey+|yo+|good\s*(?:morning|afternoon|evening)|namaste|হ্যালো|নমস্কার|नमस्ते|हाय|हेलो)(?=$|[\s!.,?।])[!.,?।\s]*$/i.test(q)) {
     return {
       source: "fallback",
-      text: `Hey! I'm Biswa, the AI version of ${PROFILE.firstName}. Ask me about his projects (FixNear, EVCharge Operations, FitGo, GrahaRatna), skills, freelance services, full-time availability, or how to get in touch.`,
+      text: `Hey! I'm Biswa, the AI version of ${PROFILE.firstName}. Ask me about his projects (LedgerFlow, FixNear, EVCharge Operations, FitGo, GrahaRatna), skills, freelance services, full-time availability, or how to get in touch.`,
       actions: [
         { type: "section", sectionId: "work", label: "See Work" },
         { type: "section", sectionId: "skills", label: "View Skills" },
@@ -64,6 +64,13 @@ export function getFallbackReply(
   }
 
   // Individual projects
+  if (/\bledgerflow\b|auto-?accountant|invoice|receipt|double-?entry/.test(q)) {
+    return {
+      source: "fallback",
+      text: formatProjectReply("ledgerflow"),
+      actions: deriveActions(q, "ledgerflow"),
+    };
+  }
   if (/\bfixnear\b|civic|complaint|spring boot|gridfs/.test(q)) {
     return {
       source: "fallback",

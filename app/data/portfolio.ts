@@ -41,9 +41,9 @@ export const NAVIGATION = [
 
 export const IMPACT_STATS = [
   {
-    value: "4",
+    value: "5",
     label: "Featured client & engineering builds",
-    detail: "FixNear · EVQueue · FitGo · GrahaRatna",
+    detail: "LedgerFlow · FixNear · EVQueue · FitGo · GrahaRatna",
   },
   {
     value: "~49%",
@@ -185,7 +185,7 @@ export const SERVICES: ServiceOffering[] = [
   },
 ];
 
-export type ProjectId = "fixnear" | "evcharge" | "fitgo" | "graharatna";
+export type ProjectId = "ledgerflow" | "fixnear" | "evcharge" | "fitgo" | "graharatna";
 
 export type ProjectFilter = "All" | "Full-Stack" | "Shopify";
 
@@ -217,9 +217,46 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    id: "fixnear",
+    id: "ledgerflow",
     filterCategory: "Full-Stack",
     number: "01",
+    category: "Full-Stack · Next.js, TypeScript & PostgreSQL",
+    badge: "New",
+    title: "LedgerFlow",
+    subtitle: "Smart Invoice & Receipt Auto-Accountant",
+    summary:
+      "A full-stack financial document-to-ledger platform pairing Gemini AI extraction with deterministic decimal math verification, fuzzy duplicate checks, and immutable double-entry bookkeeping.",
+    problem:
+      "Manually keying receipts into accounting ledgers is error-prone, while naive AI wrappers blindly trust hallucinated totals, mix currencies, or post duplicate bills.",
+    approach:
+      "Built on Next.js 16, TypeScript, Prisma 7, and PostgreSQL 16 with a pluggable DocumentExtractor (@google/genai + zero-key Mock mode), decimal.js arithmetic reconciliation (±0.02 tolerance), SHA-256 + Levenshtein dedupe, and a Split-Pane Human-in-the-Loop Reviewer.",
+    outcome:
+      "Delivers end-to-end automated receipt ingestion, currency-grouped Recharts dashboards, balanced Debit = Credit journal posting, formula-safe CSV/JSON exports, and 17/17 passing Vitest unit tests.",
+    stack: ["Next.js 16", "TypeScript", "Prisma 7", "PostgreSQL 16", "Gemini API", "Vitest"],
+    metrics: [
+      { value: "Debit=Credit", label: "Immutable double-entry" },
+      { value: "±0.02", label: "Decimal math gate" },
+      { value: "17/17", label: "Vitest tests passing" },
+    ],
+    contributions: [
+      "Designed a normalized PostgreSQL schema with NUMERIC(14,2) money columns, Chart of Accounts seeding, and immutable journal entries.",
+      "Engineered a deterministic validator using decimal.js to catch subtotal/tax/tip mismatches, line-item errors, and invalid currencies before posting.",
+      "Built a pluggable DocumentExtractor supporting live Gemini structured output (@google/genai) alongside a zero-API-key MockExtractor.",
+      "Implemented SHA-256 exact-duplicate rejection (409), Levenshtein fuzzy matching, and vendor category memory.",
+      "Crafted a mobile-friendly Split-Pane Reviewer, Recharts dashboard, and formula-injection-safe CSV/JSON ledger exports.",
+    ],
+    highlights: [
+      { label: "Trust Layer", detail: "Deterministic decimal.js verification prevents AI math errors from hitting the ledger" },
+      { label: "Bookkeeping", detail: "Transactional Debit = Credit journal posting with Chart of Accounts mapping" },
+      { label: "Security", detail: "UUID safe storage, 15 MB/MIME checks, and CSV formula-injection escaping" },
+    ],
+    inquiryContext: "AI Document Processing & Accounting Web App (like LedgerFlow)",
+    repoUrl: "https://github.com/biswadip-s/smart-auto-accountant",
+  },
+  {
+    id: "fixnear",
+    filterCategory: "Full-Stack",
+    number: "02",
     category: "Full-Stack · Spring Boot & React",
     badge: "Live",
     title: "FixNear",
@@ -257,9 +294,8 @@ export const PROJECTS: Project[] = [
   {
     id: "evcharge",
     filterCategory: "Full-Stack",
-    number: "02",
+    number: "03",
     category: "Full-Stack Java · MySQL",
-    badge: "New",
     title: "EVCharge Operations",
     subtitle: "EV Charging Station Queue & Billing System",
     summary:
@@ -294,7 +330,7 @@ export const PROJECTS: Project[] = [
   {
     id: "fitgo",
     filterCategory: "Full-Stack",
-    number: "03",
+    number: "04",
     category: "Full-Stack Application",
     title: "FitGo",
     subtitle: "Fitness & Grocery Management System",
@@ -330,7 +366,7 @@ export const PROJECTS: Project[] = [
   {
     id: "graharatna",
     filterCategory: "Shopify",
-    number: "04",
+    number: "05",
     category: "Ecommerce · Shopify",
     badge: "Live",
     title: "GrahaRatna",
@@ -394,7 +430,7 @@ export const SKILLS: SkillGroup[] = [
     category: "Web UI",
     description:
       "Building fast, responsive, and accessible web interfaces that feel natural on every screen size.",
-    tags: ["HTML5", "CSS3", "JavaScript", "Responsive Design"],
+    tags: ["TypeScript", "Next.js", "React", "JavaScript", "Tailwind CSS"],
   },
   {
     number: "03",
@@ -402,8 +438,8 @@ export const SKILLS: SkillGroup[] = [
     title: "Backend & Databases",
     category: "Data Layer",
     description:
-      "Designing normalized relational schemas, transactional JDBC workflows, Servlets/JSP, and REST APIs.",
-    tags: ["MySQL", "Servlets / JSP", "JDBC", "REST APIs"],
+      "Designing normalized relational schemas, transactional JDBC workflows, Prisma ORM, and REST APIs.",
+    tags: ["PostgreSQL", "MySQL", "Prisma", "Servlets / JSP", "REST APIs"],
   },
   {
     number: "04",
