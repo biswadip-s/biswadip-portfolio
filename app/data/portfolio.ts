@@ -203,6 +203,10 @@ export interface Project {
   title: string;
   subtitle: string;
   summary: string;
+  coverImage: string;
+  coverAlt: string;
+  coverLabel: string;
+  coverBadge: string;
   problem: string;
   approach: string;
   outcome: string;
@@ -226,6 +230,10 @@ export const PROJECTS: Project[] = [
     subtitle: "Smart Invoice & Receipt Auto-Accountant",
     summary:
       "A full-stack financial document-to-ledger platform pairing Gemini AI extraction with deterministic decimal math verification, fuzzy duplicate checks, and immutable double-entry bookkeeping.",
+    coverImage: "/projects/ledgerflow-cover.png",
+    coverAlt: "LedgerFlow split-pane invoice reviewer and balanced double-entry ledger dashboard on a laptop",
+    coverLabel: "ledgerflow.app / reviewer",
+    coverBadge: "Next.js · PostgreSQL",
     problem:
       "Manually keying receipts into accounting ledgers is error-prone, while naive AI wrappers blindly trust hallucinated totals, mix currencies, or post duplicate bills.",
     approach:
@@ -263,6 +271,10 @@ export const PROJECTS: Project[] = [
     subtitle: "Civic Problem Reporting & Resolution Portal",
     summary:
       "A live multi-role platform where citizens report civic issues with photo evidence, workers track assignments, and admins monitor SLA resolution — with English & বাংলা support.",
+    coverImage: "/projects/fixnear-cover.png",
+    coverAlt: "FixNear civic problem reporting portal with admin SLA dashboard and mobile citizen report view",
+    coverLabel: "fixnear-mu.vercel.app",
+    coverBadge: "Spring Boot · React",
     problem:
       "Civic complaints reported through disconnected calls or messages often get lost with no tracking ID, no photo verification, and zero accountability on response times.",
     approach:
@@ -300,6 +312,10 @@ export const PROJECTS: Project[] = [
     subtitle: "EV Charging Station Queue & Billing System",
     summary:
       "A transactional Java MVC web app that reserves charging ports, manages station waiting queues in strict FIFO order, tracks kWh consumption, and calculates bills with printable receipts.",
+    coverImage: "/projects/evcharge-cover.png",
+    coverAlt: "EVCharge Operations charging bay dashboard, FIFO queue, and mobile receipt preview",
+    coverLabel: "evcharge.app / operations",
+    coverBadge: "Java · MySQL 8.0",
     problem:
       "When charging ports fill up, manual bookings lead to double-assigned bays, unfair wait ordering, lost kWh readings, and billing errors whenever tariff rates change.",
     approach:
@@ -336,6 +352,10 @@ export const PROJECTS: Project[] = [
     subtitle: "Fitness & Grocery Management System",
     summary:
       "A full-stack management platform uniting fitness routines and grocery tracking inside a normalized SQL database with fast, mobile-first CRUD workflows.",
+    coverImage: "/projects/fitgo-cover.png",
+    coverAlt: "FitGo fitness and grocery management dashboard shown on desktop laptop and mobile phone",
+    coverLabel: "fitgo.app / dashboard",
+    coverBadge: "Java · SQL · CRUD",
     problem:
       "Tracking fitness plans and grocery lists separately across notes and spreadsheets leads to duplicate entries, inconsistent records, and tedious manual updates.",
     approach:
@@ -373,6 +393,10 @@ export const PROJECTS: Project[] = [
     subtitle: "Shopify Store Optimization",
     summary:
       "A storefront optimization project focused on reusable Shopify Liquid theme architecture, sharper mobile product experiences, and cleaner front-end maintainability.",
+    coverImage: "/projects/graharatna-cover.jpg",
+    coverAlt: "GrahaRatna Shopify gemstone storefront featuring natural amethyst product page on laptop and smartphone",
+    coverLabel: "graharatna.store / product.liquid",
+    coverBadge: "Shopify · Liquid",
     problem:
       "Inconsistent product page layouts, repetitive hard-coded sections, and cramped mobile behavior slowed down store updates and weakened the browsing experience.",
     approach:

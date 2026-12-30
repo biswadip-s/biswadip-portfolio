@@ -849,7 +849,7 @@ export function PortfolioClient() {
                     onClick={() => setSelectedProject(project)}
                     aria-label={`Open ${project.title} case study`}
                   >
-                    <ProjectVisual projectId={project.id} compact />
+                    <ProjectVisual project={project} compact />
                     <span className="visual-hint">
                       Open Case Study
                       <ArrowUpRightIcon className="icon-xs" />

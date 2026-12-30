@@ -1453,7 +1453,74 @@ img {
   color: var(--accent);
 }
 
-/* Realistic Light-Mode Product Mockups */
+/* Project Showcase Cover Photography */
+.project-cover-frame {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.project-cover-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+
+.project-cover-img {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.55s var(--ease);
+}
+
+.project-visual-btn:hover .project-cover-img {
+  transform: scale(1.03);
+}
+
+.project-cover-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.project-cover-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-cover-badge {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+.project-cover-badge.is-warm {
+  color: var(--warm);
+  background: var(--warm-soft);
+  border-color: var(--warm-border);
+}
+
+/* Realistic Light-Mode Product Mockups (kept for GitHub code card chrome) */
 .pv-frame {
   width: 100%;
   max-width: 100%;

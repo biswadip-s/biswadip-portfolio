@@ -72,9 +72,9 @@ export function CaseStudyModal({
 
         <div className="modal-scroll">
           <div className="modal-visual">
-            <ProjectVisual projectId={project.id} />
+            <ProjectVisual project={project} />
             <p className="modal-caption">
-              Interface &amp; architecture preview highlighting {project.title}’s structure and outcomes.
+              Visual showcase preview highlighting {project.title}’s responsive interface and client deliverables.
             </p>
           </div>
 
